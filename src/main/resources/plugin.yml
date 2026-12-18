@@ -1,0 +1,11 @@
+name: BetterSpawners
+version: '${project.version}'
+main: kare.betterspawners.BetterSpawners
+api-version: '26.3'
+authors: [ Kare ]
+description: Adds new mechanics related to spawners for survival gameplay.
+
+commands:
+  betterspawners:
+    description: Shows the help guide or opens the in-game book.
+    usage: /betterspawners [book]

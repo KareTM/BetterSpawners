@@ -1,0 +1,120 @@
+[
+  {
+    "id": "basicMatrix",
+    "name": "Basic Mob Matrix",
+    "icon": "matrix",
+    "shape": [
+      "GIG",
+      "IEI",
+      "GIG"
+    ],
+    "ingredients": {
+      "G": "GOLD_INGOT",
+      "I": "IRON_INGOT",
+      "E": "EGG"
+    }
+  },
+  {
+    "id": "advancedMatrix",
+    "name": "Advanced Mob Matrix",
+    "icon": "matrix",
+    "shape": [
+      "GIG",
+      "IEI",
+      "GIG"
+    ],
+    "ingredients": {
+      "G": "DIAMOND",
+      "I": "GOLD_INGOT",
+      "E": "HEART_OF_THE_SEA"
+    }
+  },
+  {
+    "id": "masterMatrix",
+    "name": "Master Mob Matrix",
+    "icon": "matrix",
+    "shape": [
+      "GIG",
+      "IEI",
+      "GIG"
+    ],
+    "ingredients": {
+      "G": "NETHERITE_INGOT",
+      "I": "DIAMOND",
+      "E": "NETHER_STAR"
+    }
+  },
+  {
+    "id": "altar",
+    "name": "Egg Creation Altar",
+    "icon": "altar",
+    "shape": [
+      " S ",
+      "TOE",
+      "OOO"
+    ],
+    "ingredients": {
+      "S": "SNIFFER_EGG",
+      "T": "TURTLE_EGG",
+      "O": "OBSIDIAN",
+      "E": "EGG"
+    }
+  },
+  {
+    "id": "fakeEgg",
+    "name": "Replica Egg",
+    "icon": "dragon-egg",
+    "shape": [
+      "DED",
+      "EOE",
+      "DED"
+    ],
+    "ingredients": {
+      "D": "DRAGON_BREATH",
+      "E": "EGG",
+      "O": "OBSIDIAN"
+    }
+  },
+  {
+    "id": "spawner",
+    "name": "Empty Spawner",
+    "icon": "spawner",
+    "shape": [
+      "EEE",
+      "E E",
+      "EEE"
+    ],
+    "ingredients": {
+      "E": "IRON_BARS"
+    },
+    "minimumRealShards": 1
+  },
+  {
+    "id": "fakeShard",
+    "name": "Replica Shard",
+    "icon": "shard",
+    "shape": [
+      "EEE",
+      "EOE",
+      "EEE"
+    ],
+    "ingredients": {
+      "E": "IRON_CHAIN",
+      "O": "OBSIDIAN"
+    }
+  },
+  {
+    "id": "locator",
+    "name": "Spawner Locator",
+    "icon": "compass",
+    "shape": [
+      " D ",
+      "DED",
+      " D "
+    ],
+    "ingredients": {
+      "D": "DIAMOND",
+      "E": "ECHO_SHARD"
+    }
+  }
+]

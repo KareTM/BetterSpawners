@@ -1,0 +1,722 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BetterSpawners — Player Guide</title>
+<meta name="description" content="How to craft, upgrade, and use BetterSpawners spawners: shards, altars, matrices, and spawn eggs.">
+<link rel="icon" href="assets/spawner.png" type="image/png">
+<!--
+  index.html — the BetterSpawners player guide. Minecraft GUI styling (classic grey
+  panels + inset slots, real button sprite), self-hosted Pixelify Sans pixel font,
+  light/dark themes via a toggle.
+-->
+<style>
+  /* Self-hosted Minecraft-style pixel font (OFL) for headings and UI chrome */
+  @font-face {
+    font-family: "Pixelify Sans";
+    src: url(assets/fonts/pixelify-sans.woff2) format("woff2");
+    font-weight: 400 700;
+    font-display: swap;
+  }
+
+  :root {
+    color-scheme: light;
+    --bg: #9a927e;        /* warm stone — the dirt tile sits on top of this */
+    --card: #efeee9;
+    --recipe-bg: #e3dfcf;   /* recipe cards sit inside a section card — keep them distinguishable */
+    --ink: #26221b;
+    --muted: #5d5647;
+    --line: #ddd8c9;
+    --accent: #3e6b38;    /* muted grass green */
+    --code-bg: #eae6d8;
+    --th-bg: #edeade;
+    --zebra: #fbf9f2;
+    --font-pixel: "Pixelify Sans", system-ui, sans-serif;
+
+    /* Classic Minecraft GUI colours — the same in both themes, like the real game */
+    --mc-panel: #c6c6c6;        /* inventory/crafting panel grey */
+    --mc-bevel-light: #ffffff;
+    --mc-bevel-dark: #555555;
+    --mc-slot: #8b8b8b;         /* recessed item slot */
+    --mc-slot-dark: #373737;
+  }
+
+  [data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #16130e;        /* warm near-black, no purple */
+    --card: #24211a;
+    --recipe-bg: #37311f;   /* clearly lighter than the section card in dark mode */
+    --ink: #e9e5d8;
+    --muted: #a49c88;
+    --line: #3b362a;
+    --accent: #93c17e;    /* lighter green so links stay readable */
+    --code-bg: #332f24;
+    --th-bg: #322d22;
+    --zebra: #2a261d;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    max-width: 58rem;
+    margin: 0 auto;
+    padding: 2.5rem 1.25rem 4rem;
+    background: var(--bg);
+    color: var(--ink);
+    font: 16px/1.65 system-ui, "Segoe UI", Roboto, sans-serif;
+  }
+
+  /* tiled dirt backdrop, like the classic Minecraft inventory screen */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: url(assets/dirt.png) repeat;
+    background-size: 48px 48px;   /* chunky 3x pixels */
+    image-rendering: pixelated;
+    opacity: .55;
+    pointer-events: none;
+  }
+  [data-theme="dark"] body::before { opacity: .5; filter: brightness(.45); }
+
+  h1, h2, h3 { font-family: var(--font-pixel); }
+  h1 { margin: 0 0 .3rem; font-size: 2.2rem; }
+  h2 { margin: 2rem 0 .8rem; padding-bottom: .35rem; font-size: 1.5rem; border-bottom: 2px solid var(--line); }
+  main > section > h2:first-child { margin-top: 0; }
+  h3 { margin: 1.4rem 0 .4rem; font-size: 1.06rem; }
+
+  /* Classic GUI panel: raised bevel with a dark 1px outline, like an inventory screen */
+  header, main > section {
+    background: var(--card);
+    border: 2px solid;
+    border-color: var(--mc-bevel-light) var(--mc-bevel-dark) var(--mc-bevel-dark) var(--mc-bevel-light);
+    outline: 2px solid rgba(0, 0, 0, .55);
+  }
+  header { padding: 1.1rem 1.25rem 1rem; margin-bottom: 1.5rem; }
+  main > section { padding: 1.25rem 1.4rem 1.4rem; margin-top: 1.5rem; }
+
+  /* Title splash — the yellow pulsing text on the main menu */
+  .splash {
+    display: inline-block;
+    margin-left: .6rem;
+    font-size: .95rem;
+    color: #ffff55;
+    text-shadow: 2px 2px 0 #3f3f10;
+    transform: rotate(-4deg);
+    cursor: pointer;
+    animation: splash-pulse .9s ease-in-out infinite alternate;
+    user-select: none;
+  }
+  @keyframes splash-pulse {
+    from { transform: rotate(-4deg) scale(1); }
+    to   { transform: rotate(-4deg) scale(1.08); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .splash { animation: none; }
+  }
+
+  a { color: var(--accent); }
+
+  code {
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: .9em;
+    background: var(--code-bg);
+    padding: .12em .45em;
+    border-radius: 3px;
+  }
+
+  .tagline { color: var(--muted); margin-top: 0; }
+
+  header { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: .75rem; }
+  .tagline, .toc { grid-column: 1 / -1; }
+
+  .toc { margin-top: 1rem; padding-top: .8rem; border-top: 1px solid var(--line); font-size: .95rem; font-family: var(--font-pixel); }
+  .toc a { text-decoration: none; }
+  .toc a:hover { text-decoration: underline; }
+
+  /* Real Minecraft button sprite (200x20, MC Assets), 9-sliced at 2x for a chunky GUI look */
+  .theme-toggle {
+    grid-area: 1 / 2;
+    justify-self: end;
+    font-family: var(--font-pixel);
+    font-size: .95rem;
+    color: #fff;
+    text-shadow: 1px 1px 0 rgba(0, 0, 0, .6);
+    background-color: #6f6f6f;   /* fallback if the sprite is missing */
+    border-width: 6px;
+    border-style: solid;
+    border-color: transparent;
+    border-image-source: url(assets/gui-button.png);
+    border-image-slice: 3 fill;
+    border-image-width: 6px;
+    image-rendering: pixelated;
+    padding: .3rem .9rem;
+    cursor: pointer;
+  }
+  .theme-toggle:hover { filter: brightness(1.15); }
+  .theme-toggle:active { transform: translateY(1px); filter: brightness(.92); }
+
+  /* --- crafting diagrams ------------------------------------------------ */
+
+  .diagram {
+    background: var(--recipe-bg);   /* sits inside a section card — keep it distinct */
+    border: 2px solid;   /* raised bevel: light top-left, dark bottom-right, like MC buttons */
+    border-color: var(--mc-bevel-light) var(--mc-bevel-dark) var(--mc-bevel-dark) var(--mc-bevel-light);
+    padding: 1.1rem 1.25rem;
+    margin-top: .9rem;
+  }
+
+  /* Classic vanilla crafting-table look: raised grey panel, flush inset slots */
+  .craft-panel {
+    display: flex;
+    align-items: center;
+    gap: .8rem;
+    background: var(--mc-panel);
+    border: 2px solid;
+    border-color: var(--mc-bevel-light) var(--mc-bevel-dark) var(--mc-bevel-dark) var(--mc-bevel-light);
+    padding: .65rem;
+  }
+
+  /* Vanilla-accurate 2x: 18px slots with 1px bevels and a 16px item at +1,+1
+     become 36px slots, 2px bevels, 32px item at +2,+2 — and vanilla slots sit
+     edge-to-edge, so the grid cells are exactly the slot size. */
+  .grid3 { display: grid; grid-template-columns: repeat(3, 36px); grid-auto-rows: 36px; gap: 0; }
+
+  .slot {
+    position: relative;
+    width: 36px;          /* explicit size so the result slot matches grid slots, like vanilla */
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--mc-slot);
+    border: 2px solid;
+    border-color: var(--mc-slot-dark) var(--mc-bevel-light) var(--mc-bevel-light) var(--mc-slot-dark);
+  }
+
+  /* flat item textures are 16x16 — show them crisp at 2x; block-model renders are 48x48 */
+  .slot img { width: 32px; height: 32px; image-rendering: pixelated; }
+  /* 32px fills the slot's 32px content box exactly, like vanilla's 16px item in an 18px slot */
+  .slot img.render { width: 32px; height: 32px; image-rendering: auto; }
+
+  .badge {
+    position: absolute;
+    right: 1px;
+    bottom: 0;
+    font-family: var(--font-pixel);
+    font-size: .62rem;
+    font-weight: 700;
+    line-height: 1.35;
+    padding: 0 3px;
+    color: #fff;
+  }
+  /* fixed colours so the badges keep their meaning in both themes */
+  .badge.s { background: #3e6b38; }
+  .badge.r { background: #4d4a42; }
+
+  /* The crafting-GUI arrow from assets/arrow.png (22x15 sprite), shown at 2x.
+     Embedded as a data-URI mask (the PNG is 174 bytes) so the arrow always
+     renders — a file-path mask goes fully invisible if the asset 404s.
+     The arrow sits on the grey craft panel, which is the same #c6c6c6 in both
+     themes, so it keeps one dark fill everywhere — a light fill would wash out. */
+  .arrow {
+    display: inline-block;
+    flex: none;
+    width: 44px;
+    height: 30px;
+    background: #3d3a30;
+    -webkit-mask: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABYAAAAPCAYAAADgbT9oAAAACXBIWXMAAAsSAAALEgHS3X78AAAAYElEQVQ4y7XUywkAMQgEULUtS7QubSuLtxBiDus4V+Eh+OGIoD9x96WqXNWFGkl8BH7hbbjCIfANh8Enzma2CJzcFqGBZOcjcHbMnQOpUPjw9kuUCRQG336GTKBt+PXdPj+6KBLuDJILAAAAAElFTkSuQmCC") center / 100% 100% no-repeat;
+    mask: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABYAAAAPCAYAAADgbT9oAAAACXBIWXMAAAsSAAALEgHS3X78AAAAYElEQVQ4y7XUywkAMQgEULUtS7QubSuLtxBiDus4V+Eh+OGIoD9x96WqXNWFGkl8BH7hbbjCIfANh8Enzma2CJzcFqGBZOcjcHbMnQOpUPjw9kuUCRQG336GTKBt+PXdPj+6KBLuDJILAAAAAElFTkSuQmCC") center / 100% 100% no-repeat;
+    image-rendering: pixelated;
+  }
+
+  /* Output slot only — its name lives in a hover tooltip (title attribute), so
+     nothing can overflow the panel. The slot itself stays centred with the
+     middle row of the crafting grid. Vanilla's crafting-table result slot is
+     bigger than the input slots, so it gets 44px while the item stays 32px
+     centred inside — the input grid keeps the vanilla-accurate 36px. */
+  .result { display: flex; align-items: center; justify-content: center; }
+  .result .slot { width: 44px; height: 44px; }
+
+  .legend { margin-top: .9rem; font-size: .92rem; color: var(--muted); }
+  .legend .badge { position: static; display: inline-block; margin-right: .15rem; }
+
+  /* --- recipe library ---------------------------------------------------- */
+
+  .recipe {
+    background: var(--recipe-bg);
+    border: 2px solid;   /* raised bevel, like .diagram */
+    border-color: var(--mc-bevel-light) var(--mc-bevel-dark) var(--mc-bevel-dark) var(--mc-bevel-light);
+    padding: 1rem 1.25rem 1.15rem;
+    margin-top: 1rem;
+  }
+  .recipe h3 { margin-top: 0; }
+  .recipe-body { display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem; }
+  .recipe-info { flex: 1 1 15rem; min-width: 0; }
+
+  ul.ing { list-style: none; margin: .4rem 0 .6rem; padding: 0; font-size: .93rem; }
+  ul.ing li { display: flex; align-items: center; gap: .45rem; margin-top: .25rem; }
+  ul.ing img { width: 18px; height: 18px; image-rendering: pixelated; }
+  ul.ing img.render { width: 20px; height: 20px; image-rendering: auto; }
+
+  /* --- tables ------------------------------------------------------------- */
+
+  .table-wrap { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; margin-top: .8rem; background: var(--card); font-size: .95rem; }
+  th, td { border: 1px solid var(--line); padding: .45rem .75rem; text-align: left; }
+  thead th { background: var(--th-bg); font-family: var(--font-pixel); font-size: .85rem; }
+  tbody tr:nth-child(even) { background: var(--zebra); }
+
+  /* --- steps, lists, misc -------------------------------------------------- */
+
+  ol.steps { margin: .6rem 0; padding-left: 1.4rem; }
+  ol.steps li { margin-top: .55rem; }
+
+  ul.mobs { columns: 2; margin: .5rem 0; padding-left: 1.3rem; font-size: .95rem; }
+
+  /* Notes styled like an in-game tooltip: dark plate, purple border, white text */
+  .note {
+    display: inline-block;
+    margin: .4rem 0 0;
+    padding: .5rem .8rem;
+    background: rgba(16, 0, 16, .94);
+    border: 2px solid #5000ff;
+    color: #f0ecf8;
+    font-size: .9rem;
+    text-shadow: 1px 1px 0 #1a0a3a;
+  }
+  .note a { color: #a89bff; }
+
+  footer {
+    margin-top: 3.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: .88rem;
+  }
+</style>
+<script>
+  // Apply the theme before first paint to avoid a flash: ?theme= override, then saved choice, then system.
+  try {
+    var q = new URLSearchParams(location.search).get("theme");
+    var t = localStorage.getItem("bs-theme");
+    document.documentElement.dataset.theme =
+      (q === "dark" || q === "light") ? q
+      : t || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  } catch (e) {}
+</script>
+</head>
+<body>
+
+<header>
+  <h1>BetterSpawners <span class="splash" id="splash" title="Click for another splash">Now with 8 levels!</span></h1>
+  <p class="tagline">Craft your own mob spawners, upgrade them through eight levels, and decide exactly which mobs they spawn. Base command: <code>/betterspawners</code></p>
+  <nav class="toc" aria-label="Guide sections">
+    <a href="#craft">Craft a spawner</a> &nbsp;·&nbsp;
+    <a href="#levels">Levels</a> &nbsp;·&nbsp;
+    <a href="#recipes">Recipes</a> &nbsp;·&nbsp;
+    <a href="#eggs">Spawn eggs</a> &nbsp;·&nbsp;
+    <a href="#faq">Troubleshooting</a>
+  </nav>
+  <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle color theme">Dark mode</button>
+</header>
+
+<main>
+
+<!-- ============================ CRAFTING ============================ -->
+
+<section id="craft">
+  <h2>Craft an empty spawner</h2>
+  <p>Break a naturally generated spawner to obtain a <strong>Spawner Shard</strong>. Then fill all eight outer slots of a crafting grid — the center stays empty. The number of real shards in the grid determines the spawner's level; craft <a href="#replica-shard">Replica Shards</a> to fill any slots you would rather not spend real shards on.</p>
+
+  <div class="diagram">
+    <div class="craft-panel">
+      <div class="grid3">
+        <span class="slot"><img src="assets/shard.png" alt="Spawner Shard"><b class="badge s">S</b></span>
+        <span class="slot"><img src="assets/shard.png" alt="Spawner Shard"><b class="badge s">S</b></span>
+        <span class="slot"><img src="assets/shard.png" alt="Spawner Shard"><b class="badge s">S</b></span>
+        <span class="slot"><img src="assets/shard.png" alt="Spawner Shard"><b class="badge s">S</b></span>
+        <span class="slot"></span>
+        <span class="slot"><img src="assets/shard.png" alt="Replica Shard"><b class="badge r">R</b></span>
+        <span class="slot"><img src="assets/shard.png" alt="Replica Shard"><b class="badge r">R</b></span>
+        <span class="slot"><img src="assets/shard.png" alt="Replica Shard"><b class="badge r">R</b></span>
+        <span class="slot"><img src="assets/shard.png" alt="Replica Shard"><b class="badge r">R</b></span>
+      </div>
+      <span class="arrow" aria-hidden="true"></span>
+      <div class="result">
+        <span class="slot" title="Level 4 spawner (example)"><img class="render" src="assets/spawner.png" alt="Level 4 spawner"></span>
+      </div>
+    </div>
+  </div>
+
+  <p class="legend"><b class="badge s">S</b> Spawner Shard — counts toward the level &nbsp;·&nbsp; <b class="badge r">R</b> Replica Shard — fills a slot without raising the level. Any arrangement works; only the number of real shards matters (the diagram shows a level&nbsp;4 example).</p>
+  <p class="note">Both shards look like iron bars in Minecraft. Hover over an item in your inventory to read its name.</p>
+</section>
+
+<!-- ============================= LEVELS ============================= -->
+
+<section id="levels">
+  <h2>Spawner levels</h2>
+  <p>Higher-level spawners release more mobs at a time, shorten spawn delays, and reach further: players activate level 1 spawners within 8 blocks and level 8 spawners within 32 blocks. A spawner needs a player inside its activation range, and it pauses while too many matching mobs are nearby.</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th scope="col">Level</th><th scope="col">Range</th><th scope="col">Delay (ticks)</th><th scope="col">Attempts per cycle</th><th scope="col">Nearby mob limit</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">1</th><td>8 blocks</td><td>400–1,600</td><td>1</td><td>1</td></tr>
+        <tr><th scope="row">2</th><td>14 blocks</td><td>325–1,300</td><td>2</td><td>2</td></tr>
+        <tr><th scope="row">3</th><td>17 blocks</td><td>287–1,150</td><td>3</td><td>4</td></tr>
+        <tr><th scope="row">4</th><td>20 blocks</td><td>250–1,000</td><td>4</td><td>6</td></tr>
+        <tr><th scope="row">5</th><td>23 blocks</td><td>212–850</td><td>5</td><td>8</td></tr>
+        <tr><th scope="row">6</th><td>26 blocks</td><td>175–700</td><td>6</td><td>10</td></tr>
+        <tr><th scope="row">7</th><td>29 blocks</td><td>137–550</td><td>7</td><td>13</td></tr>
+        <tr><th scope="row">8</th><td>32 blocks</td><td>100–400</td><td>8</td><td>16</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">Delay columns show the minimum and maximum settings in server ticks. At 20 ticks per second, 100 ticks is about 5 seconds.</p>
+</section>
+
+<!-- ============================ RECIPES ============================= -->
+
+<section id="recipes">
+  <h2>Recipe library</h2>
+  <p>Everything else you need: shards, the locator, the altar, eggs, and matrices.</p>
+
+  <article class="recipe" id="replica-shard">
+    <h3>Replica Shard</h3>
+    <div class="recipe-body">
+      <div class="craft-panel">
+        <div class="grid3">
+          <span class="slot"><img src="assets/iron-chain.png" alt="Iron Chain"></span>
+          <span class="slot"><img src="assets/iron-chain.png" alt="Iron Chain"></span>
+          <span class="slot"><img src="assets/iron-chain.png" alt="Iron Chain"></span>
+          <span class="slot"><img src="assets/iron-chain.png" alt="Iron Chain"></span>
+          <span class="slot"><img class="render" src="assets/obsidian.png" alt="Obsidian"></span>
+          <span class="slot"><img src="assets/iron-chain.png" alt="Iron Chain"></span>
+          <span class="slot"><img src="assets/iron-chain.png" alt="Iron Chain"></span>
+          <span class="slot"><img src="assets/iron-chain.png" alt="Iron Chain"></span>
+          <span class="slot"><img src="assets/iron-chain.png" alt="Iron Chain"></span>
+        </div>
+        <span class="arrow" aria-hidden="true"></span>
+        <div class="result">
+          <span class="slot" title="Replica Shard"><img src="assets/shard.png" alt="Replica Shard"></span>
+        </div>
+      </div>
+      <div class="recipe-info">
+        <ul class="ing">
+          <li><img src="assets/iron-chain.png" alt="">8 × Iron Chain</li>
+          <li><img class="render" src="assets/obsidian.png" alt="">1 × Obsidian</li>
+        </ul>
+        <p>Replica Shards fill spare slots when you craft a spawner. Only Spawner Shards count toward its level.</p>
+      </div>
+    </div>
+  </article>
+
+  <article class="recipe" id="locator">
+    <h3>Spawner Locator</h3>
+    <div class="recipe-body">
+      <div class="craft-panel">
+        <div class="grid3">
+          <span class="slot"></span>
+          <span class="slot"><img src="assets/diamond.png" alt="Diamond"></span>
+          <span class="slot"></span>
+          <span class="slot"><img src="assets/diamond.png" alt="Diamond"></span>
+          <span class="slot"><img src="assets/echo-shard.png" alt="Echo Shard"></span>
+          <span class="slot"><img src="assets/diamond.png" alt="Diamond"></span>
+          <span class="slot"></span>
+          <span class="slot"><img src="assets/diamond.png" alt="Diamond"></span>
+          <span class="slot"></span>
+        </div>
+        <span class="arrow" aria-hidden="true"></span>
+        <div class="result">
+          <span class="slot" title="Spawner Locator"><img src="assets/compass.png" alt="Spawner Locator"></span>
+        </div>
+      </div>
+      <div class="recipe-info">
+        <ul class="ing">
+          <li><img src="assets/diamond.png" alt="">4 × Diamond</li>
+          <li><img src="assets/echo-shard.png" alt="">1 × Echo Shard</li>
+        </ul>
+        <p>Right-click with the locator to point it at the nearest spawner within 200 blocks, at Y=64 or lower. It finds both natural and placed spawners. The locator has a 30-second cooldown after every use, whether it found a spawner or not; if there are none nearby you hear a splash and the target resets to world spawn.</p>
+      </div>
+    </div>
+  </article>
+
+  <article class="recipe" id="altar">
+    <h3>Egg Creation Altar</h3>
+    <div class="recipe-body">
+      <div class="craft-panel">
+        <div class="grid3">
+          <span class="slot"></span>
+          <span class="slot"><img src="assets/sniffer-egg.png" alt="Sniffer Egg"></span>
+          <span class="slot"></span>
+          <span class="slot"><img src="assets/turtle-egg.png" alt="Turtle Egg"></span>
+          <span class="slot"><img class="render" src="assets/obsidian.png" alt="Obsidian"></span>
+          <span class="slot"><img src="assets/egg.png" alt="Egg"></span>
+          <span class="slot"><img class="render" src="assets/obsidian.png" alt="Obsidian"></span>
+          <span class="slot"><img class="render" src="assets/obsidian.png" alt="Obsidian"></span>
+          <span class="slot"><img class="render" src="assets/obsidian.png" alt="Obsidian"></span>
+        </div>
+        <span class="arrow" aria-hidden="true"></span>
+        <div class="result">
+          <span class="slot" title="Egg Creation Altar"><img class="render" src="assets/altar.png" alt="Egg Creation Altar"></span>
+        </div>
+      </div>
+      <div class="recipe-info">
+        <ul class="ing">
+          <li><img src="assets/sniffer-egg.png" alt="">1 × Sniffer Egg</li>
+          <li><img src="assets/turtle-egg.png" alt="">1 × Turtle Egg</li>
+          <li><img class="render" src="assets/obsidian.png" alt="">4 × Obsidian</li>
+          <li><img src="assets/egg.png" alt="">1 × Egg</li>
+        </ul>
+        <p>Place the altar where you can bring mobs within 15 blocks of it. Add a Dragon Egg or a Replica Egg on top before marking mobs.</p>
+      </div>
+    </div>
+  </article>
+
+  <article class="recipe" id="replica-egg">
+    <h3>Replica Egg</h3>
+    <div class="recipe-body">
+      <div class="craft-panel">
+        <div class="grid3">
+          <span class="slot"><img src="assets/dragon-breath.png" alt="Dragon Breath"></span>
+          <span class="slot"><img src="assets/egg.png" alt="Egg"></span>
+          <span class="slot"><img src="assets/dragon-breath.png" alt="Dragon Breath"></span>
+          <span class="slot"><img src="assets/egg.png" alt="Egg"></span>
+          <span class="slot"><img class="render" src="assets/obsidian.png" alt="Obsidian"></span>
+          <span class="slot"><img src="assets/egg.png" alt="Egg"></span>
+          <span class="slot"><img src="assets/dragon-breath.png" alt="Dragon Breath"></span>
+          <span class="slot"><img src="assets/egg.png" alt="Egg"></span>
+          <span class="slot"><img src="assets/dragon-breath.png" alt="Dragon Breath"></span>
+        </div>
+        <span class="arrow" aria-hidden="true"></span>
+        <div class="result">
+          <span class="slot" title="Replica Egg"><img class="render" src="assets/dragon-egg.png" alt="Replica Egg"></span>
+        </div>
+      </div>
+      <div class="recipe-info">
+        <ul class="ing">
+          <li><img src="assets/dragon-breath.png" alt="">4 × Dragon Breath</li>
+          <li><img src="assets/egg.png" alt="">4 × Egg</li>
+          <li><img class="render" src="assets/obsidian.png" alt="">1 × Obsidian</li>
+        </ul>
+        <p>Use a Replica Egg if you do not have a Dragon Egg — both work on the altar. With a Mob Matrix installed, a Dragon Egg takes fewer kills.</p>
+      </div>
+    </div>
+  </article>
+
+  <article class="recipe" id="basic-matrix">
+    <h3>Basic Mob Matrix</h3>
+    <div class="recipe-body">
+      <div class="craft-panel">
+        <div class="grid3">
+          <span class="slot"><img src="assets/gold-ingot.png" alt="Gold Ingot"></span>
+          <span class="slot"><img src="assets/iron-ingot.png" alt="Iron Ingot"></span>
+          <span class="slot"><img src="assets/gold-ingot.png" alt="Gold Ingot"></span>
+          <span class="slot"><img src="assets/iron-ingot.png" alt="Iron Ingot"></span>
+          <span class="slot"><img src="assets/egg.png" alt="Egg"></span>
+          <span class="slot"><img src="assets/iron-ingot.png" alt="Iron Ingot"></span>
+          <span class="slot"><img src="assets/gold-ingot.png" alt="Gold Ingot"></span>
+          <span class="slot"><img src="assets/iron-ingot.png" alt="Iron Ingot"></span>
+          <span class="slot"><img src="assets/gold-ingot.png" alt="Gold Ingot"></span>
+        </div>
+        <span class="arrow" aria-hidden="true"></span>
+        <div class="result">
+          <span class="slot" title="Basic Mob Matrix"><img src="assets/matrix.png" alt="Basic Mob Matrix"></span>
+        </div>
+      </div>
+      <div class="recipe-info">
+        <ul class="ing">
+          <li><img src="assets/gold-ingot.png" alt="">4 × Gold Ingot</li>
+          <li><img src="assets/iron-ingot.png" alt="">4 × Iron Ingot</li>
+          <li><img src="assets/egg.png" alt="">1 × Egg</li>
+        </ul>
+        <p>An altar with this matrix needs 40 kills with a Replica Egg, or 20 with a Dragon Egg.</p>
+      </div>
+    </div>
+  </article>
+
+  <article class="recipe" id="advanced-matrix">
+    <h3>Advanced Mob Matrix</h3>
+    <div class="recipe-body">
+      <div class="craft-panel">
+        <div class="grid3">
+          <span class="slot"><img src="assets/diamond.png" alt="Diamond"></span>
+          <span class="slot"><img src="assets/gold-ingot.png" alt="Gold Ingot"></span>
+          <span class="slot"><img src="assets/diamond.png" alt="Diamond"></span>
+          <span class="slot"><img src="assets/gold-ingot.png" alt="Gold Ingot"></span>
+          <span class="slot"><img src="assets/heart-of-the-sea.png" alt="Heart of the Sea"></span>
+          <span class="slot"><img src="assets/gold-ingot.png" alt="Gold Ingot"></span>
+          <span class="slot"><img src="assets/diamond.png" alt="Diamond"></span>
+          <span class="slot"><img src="assets/gold-ingot.png" alt="Gold Ingot"></span>
+          <span class="slot"><img src="assets/diamond.png" alt="Diamond"></span>
+        </div>
+        <span class="arrow" aria-hidden="true"></span>
+        <div class="result">
+          <span class="slot" title="Advanced Mob Matrix"><img src="assets/matrix.png" alt="Advanced Mob Matrix"></span>
+        </div>
+      </div>
+      <div class="recipe-info">
+        <ul class="ing">
+          <li><img src="assets/diamond.png" alt="">4 × Diamond</li>
+          <li><img src="assets/gold-ingot.png" alt="">4 × Gold Ingot</li>
+          <li><img src="assets/heart-of-the-sea.png" alt="">1 × Heart of the Sea</li>
+        </ul>
+        <p>An altar with this matrix needs 15 kills with a Replica Egg, or 5 with a Dragon Egg.</p>
+      </div>
+    </div>
+  </article>
+
+  <article class="recipe" id="master-matrix">
+    <h3>Master Mob Matrix</h3>
+    <div class="recipe-body">
+      <div class="craft-panel">
+        <div class="grid3">
+          <span class="slot"><img src="assets/netherite-ingot.png" alt="Netherite Ingot"></span>
+          <span class="slot"><img src="assets/diamond.png" alt="Diamond"></span>
+          <span class="slot"><img src="assets/netherite-ingot.png" alt="Netherite Ingot"></span>
+          <span class="slot"><img src="assets/diamond.png" alt="Diamond"></span>
+          <span class="slot"><img src="assets/nether-star.png" alt="Nether Star"></span>
+          <span class="slot"><img src="assets/diamond.png" alt="Diamond"></span>
+          <span class="slot"><img src="assets/netherite-ingot.png" alt="Netherite Ingot"></span>
+          <span class="slot"><img src="assets/diamond.png" alt="Diamond"></span>
+          <span class="slot"><img src="assets/netherite-ingot.png" alt="Netherite Ingot"></span>
+        </div>
+        <span class="arrow" aria-hidden="true"></span>
+        <div class="result">
+          <span class="slot" title="Master Mob Matrix"><img src="assets/matrix.png" alt="Master Mob Matrix"></span>
+        </div>
+      </div>
+      <div class="recipe-info">
+        <ul class="ing">
+          <li><img src="assets/netherite-ingot.png" alt="">4 × Netherite Ingot</li>
+          <li><img src="assets/diamond.png" alt="">4 × Diamond</li>
+          <li><img src="assets/nether-star.png" alt="">1 × Nether Star</li>
+        </ul>
+        <p>An altar with this matrix needs 5 kills with a Replica Egg, or just 1 with a Dragon Egg.</p>
+      </div>
+    </div>
+  </article>
+</section>
+
+<!-- =========================== SPAWN EGGS =========================== -->
+
+<section id="eggs">
+  <h2>Make a spawn egg</h2>
+  <ol class="steps">
+    <li><strong>Set up the altar.</strong> Place a Dragon Egg or Replica Egg on top of an Egg Creation Altar. Either egg takes 100 kills by default. To lower that number, hold a Mob Matrix and right-click the altar — each altar accepts one matrix.</li>
+    <li><strong>Mark mobs and track your kills.</strong> Right-click the altar to mark eligible mobs within 15 blocks — you can keep any item in your hand except a Dragon Egg or a Mob Matrix. The first marked mob you kill sets the type the altar tracks. Keep the altar and egg in place and mark another batch whenever more mobs arrive; every marked kill of the tracked type adds to the same total. Sneak-right-click the altar to check your progress.</li>
+    <li><strong>Use the spawn egg.</strong> The last mob drops the spawn egg when you reach the kill target. Right-click an empty spawner with that egg to set its mob. A Blaze Spawn Egg only works on spawners in the Nether.</li>
+  </ol>
+  <p class="note">Example: with a Basic Mob Matrix and a Replica Egg, you can mark and kill four batches of 10 zombies. The same altar counts all 40 kills, and the 40th marked zombie drops the Zombie Spawn Egg.</p>
+  <p class="note">Dragon Eggs are picky about storage: they cannot be placed in Ender Chests or Shulker Boxes. Keep one on the altar or in your inventory, and pick a placed egg back up with a sneak-right-click.</p>
+
+  <h3>Kills needed for one spawn egg</h3>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th scope="col">Installed matrix</th><th scope="col">Replica Egg</th><th scope="col">Dragon Egg</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">None</th><td>100</td><td>100</td></tr>
+        <tr><th scope="row"><a href="#basic-matrix">Basic</a></th><td>40</td><td>20</td></tr>
+        <tr><th scope="row"><a href="#advanced-matrix">Advanced</a></th><td>15</td><td>5</td></tr>
+        <tr><th scope="row"><a href="#master-matrix">Master</a></th><td>5</td><td>1</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Mobs the altar can mark</h3>
+  <ul class="mobs">
+    <li>Blaze</li>
+    <li>Cave Spider</li>
+    <li>Chicken</li>
+    <li>Cow</li>
+    <li>Creeper</li>
+    <li>Drowned</li>
+    <li>Ghast</li>
+    <li>Glow Squid</li>
+    <li>Husk</li>
+    <li>Magma Cube</li>
+    <li>Pig</li>
+    <li>Rabbit</li>
+    <li>Sheep</li>
+    <li>Skeleton</li>
+    <li>Snow Golem</li>
+    <li>Spider</li>
+    <li>Squid</li>
+    <li>Stray</li>
+    <li>Warden</li>
+    <li>Zombie</li>
+  </ul>
+</section>
+
+<!-- ========================= TROUBLESHOOTING ======================== -->
+
+<section id="faq">
+  <h2>Troubleshooting</h2>
+
+  <h3>Can I upgrade a spawner I already placed?</h3>
+  <p>Yes. Breaking a crafted spawner returns one Spawner Shard per level — a level 4 spawner returns four shards. Craft it again with more Spawner Shards and fewer Replica Shards to raise its level. The new spawner is empty, so bring a spawn egg to set its mob again.</p>
+
+  <h3>Why is my spawner idle?</h3>
+  <p>Set its mob with a spawn egg, get within range, and give it room to spawn. If matching mobs are collecting beside the spawner, move or clear them so it can start spawning again. A spawn attempt can still fail if the mob's normal spawn conditions are unmet.</p>
+
+  <h3>How do I switch which mob I'm collecting?</h3>
+  <p>When the final kill drops the spawn egg, the altar resets its counter and can track a new mob for the next egg. Break the altar only if you want to abandon your current progress early — breaking it clears the counter and drops the altar, any installed matrix, and a Replica Egg on top. A real Dragon Egg is not returned as an item; it stays in the world, so pick it back up with a sneak-right-click.</p>
+</section>
+
+</main>
+
+<footer>
+  <p>Unofficial player guide — not affiliated with Mojang or Microsoft.</p>
+</footer>
+
+<script>
+  // Theme toggle: swap the data-theme attribute and remember the choice.
+  var root = document.documentElement;
+  var btn = document.getElementById("theme-toggle");
+
+  function paint(theme) {
+    root.dataset.theme = theme;
+    btn.textContent = theme === "dark" ? "Light mode" : "Dark mode";
+  }
+
+  // Sync the button label with whatever the head script already applied.
+  paint(root.dataset.theme || "light");
+
+  btn.addEventListener("click", function () {
+    var next = root.dataset.theme === "dark" ? "light" : "dark";
+    paint(next);
+    try { localStorage.setItem("bs-theme", next); } catch (e) {}
+  });
+
+  // Click the title splash to cycle through Minecraft-style splash texts.
+  var splashes = [
+    "Now with 8 levels!",
+    "100% creeper-free shards!",
+    "Sneak to mark mobs!",
+    "Don't dig straight down!",
+    "Replicas count for nothing!",
+    "8 blocks and it's yours!",
+    "Contains echoes!",
+    "Right-click to spawn!",
+    "Nether Star approved!",
+    "Level 8 in 32 blocks!"
+  ];
+  var splashEl = document.getElementById("splash");
+  var splashIdx = 0;
+  splashEl.addEventListener("click", function () {
+    do { splashIdx = Math.floor(Math.random() * splashes.length); }
+    while (splashes[splashIdx] === splashEl.textContent && splashes.length > 1);
+    splashEl.textContent = splashes[splashIdx];
+  });
+</script>
+
+</body>
+</html>
